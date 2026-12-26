@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cambodia Aquaculture Resilience Pilot</title><style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#102f35;--mute:#55706f;--line:#cfdedb;--teal:#0d6670;--e:#0d6670;--h:#c0472f;--s:#c7922e;--c:#7a9a96}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f23;--card:#132c31;--ink:#e4f0ee;--mute:#9bb7b4;--line:#29474c;--teal:#5cc0c8;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main,header{max-width:1080px;margin:auto;padding:16px}h1{font:600 clamp(1.6rem,4vw,2.4rem)/1.15 Georgia,serif;margin:8px 0}
+a{color:var(--teal)}button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 -3px var(--teal)}button:disabled{opacity:.45;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.note{border-left:4px solid var(--s);padding:6px 12px;background:var(--card)}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.row{display:block;width:100%;text-align:left;margin-bottom:8px}.meter{display:flex;height:10px;margin-top:6px}.meter i{display:block}
+aside{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;align-self:start}
+.key span{margin-right:12px;white-space:nowrap}.key b{display:inline-block;width:10px;height:10px;margin-right:4px}
+article{max-width:74ch}table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Cambodia Aquaculture Resilience Prioritization Pilot</h1>
+<p>Which aquaculture-dependent places should be checked first, and what should be done?</p>
+<div class="bar"><button data-view="pilot" aria-pressed="true">Priority list</button><button data-view="doc" aria-pressed="false">Full assessment</button></div></header>
+<main><section id="pilot">
+<p class="note"><strong>Demonstration data.</strong> Communes and their scores are invented. Do not use them for real decisions. The OD Mekong baseline describes 2011.</p>
+<div class="bar"><label>Hazard scenario <select id="scenario"></select></label><label>Province <select id="province"></select></label><button id="csv">Download CSV</button><button id="reset">Reset demo</button></div>
+<p class="key"><span><b style="background:var(--e)"></b>Exposure</span><span><b style="background:var(--h)"></b>Hazard</span><span><b style="background:var(--s)"></b>Sensitivity</span><span>Score = these three minus response capacity</span></p>
+<div class="cols"><div id="list"></div><aside id="detail" aria-live="polite"></aside></div></section>
+<article id="doc" hidden><h1>Aquaculture innovation potential from OD Mekong data in Cambodia</h1>
+<p>The strongest opportunity is a <strong>Cambodia Aquaculture Resilience and Response Map</strong> that converts OD Mekong’s baseline aquaculture map into decisions about where to send extension support, water and disease monitoring, feed or seed assistance, and anticipatory cash or relief. The OD Mekong data is a useful starting layer, but it is not sufficient on its own for a live warning system because its core observations describe 2011 and the metadata was last modified in 2019. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<h2>The idea</h2>
+<p>The product would answer one operational question for Fisheries Administration teams, provincial departments, NGOs, and social-protection partners:</p>
+<blockquote>
+<p>Which aquaculture-dependent places and households should receive support first, what risk is emerging, and what action should be funded or delivered?</p>
+</blockquote>
+<p>The map would combine four layers:</p>
+<ol>
+<li><strong>Baseline exposure:</strong> OD Mekong’s provincial aquaculture production, fish consumption, fishing dependence, and related fish-production fields.</li>
+<li><strong>Current hazard:</strong> rainfall, drought, flood, heat, water level, salinity where relevant, and weather or hydrological forecasts.</li>
+<li><strong>Aquaculture sensitivity:</strong> species, production system, pond or cage location, stocking stage, water-quality observations, disease reports, and dependence on purchased feed or seed.</li>
+<li><strong>Response capacity:</strong> farmer groups, hatcheries, extension officers, veterinary or aquatic-animal-health services, emergency stocks, cash-program coverage, and accessible roads or markets.</li>
+</ol>
+<p>The output should be a ranked action list rather than a map alone. For example: “Prioritize water-quality testing and feed support in these communes,” “send a disease-response team to these clusters,” or “pre-position cash for registered aquaculture households likely to lose stock after a forecast flood.”</p>
+<h2>What the OD Mekong dataset contains</h2>
+<p>The main record is <strong>Aquaculture production and consumption in Cambodia (2011)</strong>. It is published by Open Development Cambodia and attributes the source to Cambodia’s Fisheries Administration, with data provided through Save Cambodia’s Wildlife’s Atlas Working Group. It is available as GeoJSON, KML, ZIP/Shapefile, JPEG, and WMS. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<p>The downloaded GeoJSON contains <strong>24 provincial records</strong>. The fields include province code and name, aquaculture production in tonnes (<code>aq_pro</code>), fishers per 1,000 inhabitants, small-scale fish catch, commercial catch, marine fish catch, total fish catch, fish consumption in grams, coordinates, and a last-update field. I calculated <strong>72,000 tonnes</strong> by summing the available provincial <code>aq_pro</code> values. The largest reported aquaculture values are Phnom Penh at 18,000 tonnes and Kandal at 14,560 tonnes, followed by Siem Reap at 4,170 tonnes and Takeo at 4,120 tonnes.</p>
+<p>The dataset also has useful companion layers. <strong>Fish production</strong> provides related 2011 production metrics, while <strong>Fish consumption</strong> provides a consumption layer. Both are provincial-scale and tied to the same older data family. <a href="https://data.opendevelopmentmekong.net/en/dataset/map-fish-production">[2]</a> <a href="https://data.opendevelopmentmekong.net/en/dataset/map_fish_consumption">[3]</a></p>
+<p>The dataset is therefore well suited to:</p>
+<ul>
+<li>locating the historical concentration of aquaculture activity;</li>
+<li>identifying provinces for a pilot or baseline comparison;</li>
+<li>combining production with food-security or livelihood indicators;</li>
+<li>providing a common geographic reference for agencies that do not share a live aquaculture registry.</li>
+</ul>
+<p>It is poorly suited to:</p>
+<ul>
+<li>estimating current farm output;</li>
+<li>predicting disease or flood losses by itself;</li>
+<li>identifying individual farms or vulnerable households;</li>
+<li>releasing cash automatically without a current beneficiary and trigger system;</li>
+<li>measuring trends, because it is a single historical year rather than a time series.</li>
+</ul>
+<p>The metadata also contains fields with unclear definitions or units, including <code>SmallS_F_C</code>, <code>Commercial</code>, <code>Marine_F</code>, <code>TT</code>, <code>TMCFi</code>, <code>FCFi</code>, <code>MCFi</code>, <code>PFCFi</code>, and <code>PMCFi</code>. The metadata explicitly marks several of these attributes as unknown. The dataset license is also listed as unspecified and copyright is marked unclear, so a production deployment should confirm reuse and redistribution terms with OD Mekong and the source agencies. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<h2>Cambodian context</h2>
+<p>Aquaculture matters because Cambodia is simultaneously facing pressure on wild fisheries, high dependence on fish for nutrition, and demand for more reliable aquatic food production. WorldFish reports that fish provides 76% of household protein intake and that Cambodia’s 2022 total fish production was 862,000 metric tonnes, including 330,600 tonnes from aquaculture. <a href="https://www.worldfishcenter.org/where-we-work/asia/cambodia">[4]</a></p>
+<p>The 2021 Cambodia Agriculture Survey provides a more current structural reference than the OD Mekong map. It estimates that 89,050 agricultural household holdings were involved in aquaculture, with 73,097 holdings reporting pond aquaculture. The total area devoted to aquaculture in household holdings was estimated at 1,949 hectares. Striped catfish and catfish were the most common reported species by household holdings. <a href="https://nis.gov.kh/wp-content/uploads/2026/06/CAS-2021-%E2%80%93-Report-4-%E2%80%93-Aquaculture-and-Capture-Fishing-%E2%80%93-ENG.pdf">[5]</a></p>
+<p>These figures show why a response product should connect production geography to households and production systems. Provincial output alone cannot tell a response agency whether a shock affects many small pond farmers, a smaller number of intensive farms, cage operators, hatcheries, or households that farm fish mainly for food.</p>
+<p>The sector’s policy priorities already match the proposed use case. Cambodia’s National Strategic Plan for Aquaculture Development 2016–2030 calls for better access to quality seed, water, and feed; stronger technical knowledge; disease and environmental management; improved product quality and value; finance; market information; and better coordination among government, development partners, and private firms. <a href="https://www.fao.org/faolex/en/documents/LEX-FAOC235912/national-strategic-plan-for-aquaculture-development-in-cambo-khm-2017">[6]</a></p>
+<p>The value-chain evidence also points to data needs that are more practical than a general information portal. Feed and seed are major inputs, many commercial feeds are imported from Vietnam, production estimates have differed substantially across sources, and farmers face competition from imported fish. The analysis identifies weak farmer organization, limited access to information and finance, and environmental risks from feed, waste, and disease transmission. <a href="https://www.kit.nl/wp-content/uploads/2019/05/VCA4D-9-Cambodia-Aquaculture.pdf">[7]</a></p>
+<p>Climate adds a clear anticipatory-action case. FAO identifies changing rainfall, storms, salinity, temperature, water availability, and weak monitoring as risks for Cambodian aquatic ecosystems and dependent communities. It also notes that fishers’ traditional weather signals have become less reliable and that stakeholders have limited capacity to use climate information for adaptation. <a href="https://openknowledge.fao.org/server/api/core/bitstreams/f2d3b9a7-ce34-403a-af3f-eff4e0db7eac/content">[8]</a></p>
+<h2>Data strengths and weaknesses</h2>
+<h3>Strengths</h3>
+<p><strong>It is openly accessible and machine-readable.</strong> The GeoJSON and WFS resources can be connected to a spatial database without manual digitization. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<p><strong>It provides a national baseline.</strong> The 24-record structure is simple enough for a first prioritization model and covers all provinces represented in the dataset.</p>
+<p><strong>It connects aquaculture with food and livelihood indicators.</strong> Production, fish consumption, and fishing-dependence fields create a starting point for a food-security lens rather than a production-only lens.</p>
+<p><strong>It has clear lineage.</strong> The record names the Fisheries Administration and the Atlas Working Group as the main source chain. That is useful for validation and for identifying the agencies that could help update it. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<h3>Weaknesses</h3>
+<p><strong>It is old for operational decisions.</strong> The reference year is 2011. The dataset was uploaded in 2015 and modified in 2019, but those metadata dates do not make the underlying observations current. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<p><strong>It is too aggregated.</strong> Province-level points or attributes cannot locate farms, ponds, cages, hatcheries, or affected households. Provincial totals can hide large differences between communes.</p>
+<p><strong>It is not a time series.</strong> There is no direct basis for detecting growth, decline, seasonality, or shock impacts.</p>
+<p><strong>Definitions are incomplete.</strong> Several fields have unknown attributes or unknown units. This limits safe use of the catch-related fields and makes automated comparison risky. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<p><strong>It does not contain causal or predictive signals.</strong> There are no live weather, water-quality, disease, price, feed, seed, credit, road-access, or beneficiary fields.</p>
+<p><strong>Data governance needs confirmation.</strong> The metadata lists the license as unspecified and copyright as unclear for the main dataset. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a></p>
+<h2>Innovation level and impact potential</h2>
+<p>I would rate the concept as <strong>moderate innovation overall, with high public-value potential</strong>.</p>
+<p>The underlying technique is not novel. It is a geospatial data-integration and prioritization system. The innovation comes from linking an open historical baseline to current hazard signals, local aquaculture conditions, and a defined response workflow. That is more useful than building another descriptive dashboard because it creates a path from data to budget allocation or early assistance.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Assessment</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Novelty of technology</td>
+<td>Low to moderate</td>
+<td>Maps, scoring models, forecasts, and SMS alerts are established tools.</td>
+</tr>
+<tr>
+<td>Novelty of application</td>
+<td>Moderate</td>
+<td>Aquaculture-specific prioritization can join production, climate, disease, and social protection data in one workflow.</td>
+</tr>
+<tr>
+<td>Feasibility</td>
+<td>Moderate</td>
+<td>The baseline is accessible, but current farm, hazard, and beneficiary data need agreements and field collection.</td>
+</tr>
+<tr>
+<td>Potential impact</td>
+<td>High</td>
+<td>Better targeting can protect food supply, household income, and scarce extension or relief resources.</td>
+</tr>
+<tr>
+<td>Risk of harm</td>
+<td>Moderate</td>
+<td>Bad scores could exclude farmers, misdirect cash, expose sensitive locations, or encourage production in unsuitable areas.</td>
+</tr>
+</tbody>
+</table>
+<p>The highest-value impact is likely to come from <strong>better targeting</strong>, not from prediction claims. A defensible first product can rank places for verification and support. It should not claim to forecast farm losses until it has enough current observations and has been tested against actual events.</p>
+<h2>Priority users and decisions</h2>
+<p><strong>Fisheries Administration and provincial fisheries departments</strong> could use the system to prioritize extension visits, disease surveillance, water-quality testing, and support to hatcheries or farmer groups.</p>
+<p><strong>Ministry of Agriculture, Forestry and Fisheries planners and development partners</strong> could use it to allocate pilot funds, climate-adaptation resources, feed or seed support, and technical assistance across provinces or communes.</p>
+<p><strong>Social-protection and humanitarian agencies</strong> could use a verified trigger layer to identify where anticipatory cash or in-kind relief should be considered after a flood, drought, heat, or disease event. The product should support case review rather than make final eligibility decisions automatically.</p>
+<p><strong>Farmer organizations and NGOs</strong> could use localized advisories and service directories. They should receive simple actions, not the full internal risk score.</p>
+<p><strong>Researchers and data journalists</strong> could use the open baseline for analysis, provided historical and current data are clearly separated.</p>
+<h2>Risks and safeguards</h2>
+<p><strong>Stale-data risk:</strong> A 2011 provincial value may be mistaken for current production. Display the observation year on every chart and prevent the system from presenting the baseline as a current estimate.</p>
+<p><strong>Exclusion risk:</strong> Unregistered farms, women farmers, small-scale operators, cage farmers, and households outside formal programs may be missed. Use community verification and publish coverage metrics.</p>
+<p><strong>False-alert risk:</strong> A weather or water threshold may trigger an alert without actual farm damage. Use alerts to initiate verification, then record whether the event was confirmed.</p>
+<p><strong>Privacy risk:</strong> Farm locations and beneficiary records can expose households or commercially sensitive operations. Keep household-level data access-controlled and publish only aggregated public layers.</p>
+<p><strong>Environmental risk:</strong> A production-expansion score could encourage aquaculture in locations with water-quality, biodiversity, disease, or land-tenure problems. Add environmental and water-use constraints before recommending expansion.</p>
+<p><strong>Data-definition risk:</strong> Unknown units and inconsistent names can produce invalid rankings. Maintain a data dictionary, unit tests, provenance fields, and a manual sign-off process for every indicator used in the score.</p>
+<p><strong>Institutional risk:</strong> A tool that does not fit an existing budget or response process will become a map without users. Define one decision owner, one response protocol, and one recurring update cycle before building advanced features.</p>
+<h2>Recommended MVP</h2>
+<h3>MVP name</h3>
+<p><strong>Aquaculture Resilience Prioritization Pilot</strong></p>
+<h3>Pilot geography</h3>
+<p>Start with <strong>Kandal, Phnom Penh, and Kampong Thom</strong>. Kandal and Phnom Penh are high-value locations in the OD Mekong baseline. Kampong Thom is a useful test of a rural, fisheries-dependent setting with active community fisheries and aquaculture work documented by WorldFish. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a> <a href="https://www.worldfishcenter.org/where-we-work/asia/cambodia">[4]</a></p>
+<p>A second selection option is to replace Phnom Penh with a coastal province if the intended program is marine or brackish aquaculture. The first pilot should not mix very different production systems without separate scoring rules.</p>
+<h3>MVP users and decisions</h3>
+<p>Choose one lead user group, preferably provincial Fisheries Administration teams working with one NGO or development partner. The MVP should support three decisions:</p>
+<ol>
+<li>Which communes should receive the next extension or water-quality visit?</li>
+<li>Which farmer groups should be checked before or during a forecast shock?</li>
+<li>Which locations should be proposed for anticipatory cash or relief after verification?</li>
+</ol>
+<h3>MVP data package</h3>
+<ul>
+<li>OD Mekong 2011 aquaculture production and consumption baseline.</li>
+<li>Commune boundaries and population or agricultural-household counts.</li>
+<li>A simple current aquaculture registry collected through provincial teams or farmer groups.</li>
+<li>Farm type, species, pond/cage status, approximate location, household size, and dependence on aquaculture income or food.</li>
+<li>Seven-day and seasonal rainfall, temperature, flood, drought, and water-level indicators from an agreed public source.</li>
+<li>Weekly or event-based field reports on mortality, disease symptoms, water quality, feed or seed disruption, and market access.</li>
+<li>A response directory showing extension staff, laboratories, hatcheries, farmer groups, cash-program contacts, and relief stocks.</li>
+</ul>
+<p>The first version can work with a structured mobile form and a lightweight web map. It does not need a machine-learning model.</p>
+<h3>Scoring logic</h3>
+<p>Use a transparent score with four components:</p>
+<p><code>Priority = exposure + current hazard + sensitivity − response capacity</code></p>
+<p>Keep each component explainable. For example, exposure can use baseline aquaculture production and the number of registered aquaculture households. Hazard can use forecast rainfall or heat against locally agreed thresholds. Sensitivity can use species, production stage, water access, and household dependence. Response capacity can include distance to extension or testing services and whether support has already been delivered.</p>
+<p>The score should produce three outputs:</p>
+<ul>
+<li>a ranked list of communes for field verification;</li>
+<li>a recommended action and responsible organization;</li>
+<li>a confidence label showing data freshness and coverage.</li>
+</ul>
+<h3>Anticipatory cash or relief workflow</h3>
+<p>The product should not pay households directly in the first release. It should support a controlled workflow:</p>
+<ol>
+<li>A forecast or field report crosses a published threshold.</li>
+<li>The system identifies exposed aquaculture locations and affected program areas.</li>
+<li>Staff verify the event through a short mobile form or phone-based confirmation.</li>
+<li>The responsible agency approves a response package.</li>
+<li>Cash, feed, seed, water-quality support, or relief is delivered through the existing program.</li>
+<li>The outcome is recorded so the threshold and score can be evaluated.</li>
+</ol>
+<p>This design connects data to concrete action while keeping financial decisions accountable.</p>
+<h3>Success measures after one production cycle</h3>
+<p>The pilot should be judged by operational results:</p>
+<ul>
+<li>percentage of priority locations with current data less than 90 days old;</li>
+<li>time from alert to field verification;</li>
+<li>share of verified alerts that led to a useful action;</li>
+<li>cost per verified household or farmer group reached;</li>
+<li>agreement between the ranking and expert field judgment;</li>
+<li>number of excluded or newly identified households found through community validation;</li>
+<li>reduction in avoidable response delay or duplicated visits;</li>
+<li>farmer-reported usefulness of the advice or support.</li>
+</ul>
+<h2>Final recommendation</h2>
+<p>Proceed with the idea as a <strong>decision-support and response-prioritization pilot</strong>, not as a standalone aquaculture dashboard or a predictive-loss product. OD Mekong supplies a credible open baseline and geographic starting point, while the 2021 Agriculture Survey, climate information, field reports, and a controlled beneficiary workflow can make the system current enough to support real decisions. <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">[1]</a> <a href="https://nis.gov.kh/wp-content/uploads/2026/06/CAS-2021-%E2%80%93-Report-4-%E2%80%93-Aquaculture-and-Capture-Fishing-%E2%80%93-ENG.pdf">[5]</a></p>
+<p>The most important investment is not a more complex map. It is an update mechanism that gives provincial teams a simple way to report current farms, hazards, actions, and outcomes. If the pilot can show that those updates improve the timing and targeting of extension visits or verified assistance, the same infrastructure can later support anticipatory cash, disease surveillance, and climate-resilient aquaculture planning.</p>
+<h2>References</h2>
+<ul>
+<li>[1] <a href="https://data.opendevelopmentmekong.net/en/dataset/map_aquaculture_production">Aquaculture production and consumption in Cambodia (2011), OD Mekong Datahub</a></li>
+<li>[2] <a href="https://data.opendevelopmentmekong.net/en/dataset/map-fish-production">Fish production, OD Mekong Datahub</a></li>
+<li>[3] <a href="https://data.opendevelopmentmekong.net/en/dataset/map_fish_consumption">Fish consumption, OD Mekong Datahub</a></li>
+<li>[4] <a href="https://www.worldfishcenter.org/where-we-work/asia/cambodia">Cambodia country profile, WorldFish</a></li>
+<li>[5] <a href="https://nis.gov.kh/wp-content/uploads/2026/06/CAS-2021-%E2%80%93-Report-4-%E2%80%93-Aquaculture-and-Capture-Fishing-%E2%80%93-ENG.pdf">Cambodia Agriculture Survey 2021: Aquaculture &amp; Capture Fishing</a></li>
+<li>[6] <a href="https://www.fao.org/faolex/en/documents/LEX-FAOC235912/national-strategic-plan-for-aquaculture-development-in-cambo-khm-2017">National Strategic Plan for Aquaculture Development in Cambodia (2016–2030)</a></li>
+<li>[7] <a href="https://www.kit.nl/wp-content/uploads/2019/05/VCA4D-9-Cambodia-Aquaculture.pdf">Aquaculture value chain analysis in Cambodia</a></li>
+<li>[8] <a href="https://openknowledge.fao.org/server/api/core/bitstreams/f2d3b9a7-ce34-403a-af3f-eff4e0db7eac/content">Climate adaptation and resilience in Cambodia’s coastal fishery-dependent communities</a></li>
+</ul></article></main><script src="app.js"></script></body></html>
